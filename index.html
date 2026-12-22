@@ -33,10 +33,36 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 2px 6px}
 input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
 input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
 .err{color:var(--bad);font-size:13px;margin:8px 2px;min-height:18px}
-.del{border:0;background:none;color:var(--bad);font-size:13px}
+.del,.edit{border:0;background:none;color:var(--bad);font-size:13px;padding:8px 6px}.edit{color:var(--accent)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--muted);font-size:12px;padding:6px 2px}
 nav button b{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--accent);font-weight:600}
+
+.hero{background:linear-gradient(135deg,#0b7f58,#12b98a);color:#fff;position:relative;overflow:hidden}
+.hero .muted{color:#e6fff6}
+.hero::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff1c;right:-50px;top:-70px}
+.card{border:1px solid var(--line)}.hero{border:0}
+button{transition:transform .15s,background-color .25s,color .25s,border-color .25s;cursor:pointer}
+button:active{transform:scale(.95)}
+input,select{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #12b98a44}
+.enter>*{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}.enter>*:nth-child(n+5){animation-delay:.16s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.enter .track i{animation:wide .8s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wide{from{width:0}}
+.enter .bars i{animation:tall .6s .15s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes tall{from{transform:scaleY(0)}}
+.money{animation:up .3s both}
+.hide{display:none}
+.done{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9;animation:fade 1.1s both}
+.done i{width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--on);display:flex;align-items:center;justify-content:center;font:700 48px sans-serif;font-style:normal;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(0)}}@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+nav button.on svg{transform:translateY(-2px) scale(1.15)}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-child{border:0}
+summary{font-weight:600;cursor:pointer}details p{margin-top:8px;color:var(--muted);animation:up .3s both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -76,6 +102,16 @@ note:["Расчёт примерный, это не налоговая конс�
 first:["Сначала выберите статус и проверьте настройки","Спочатку оберіть статус і перевірте налаштування","Najpierw wybierz status i sprawdź ustawienia","First choose your status and check settings"],
 offline:["Не удалось загрузить данные. Закройте и откройте снова.","Не вдалося завантажити дані. Закрийте й відкрийте знову.","Nie udało się wczytać danych. Zamknij i otwórz ponownie.","Could not load data. Close and reopen."],
 fail:["Не удалось сохранить","Не вдалося зберегти","Nie udało się zapisać","Could not save"],
+help:["Помощь","Допомога","Pomoc","Help"],
+pick:["Можно выбрать несколько","Можна обрати кілька","Można wybrać kilka","You can pick several"],
+from:["Заработок","Заробіток","Zarobek","Earnings"],
+byApp:["Доход по приложениям за неделю","Дохід по застосунках за тиждень","Zarobek według aplikacji w tygodniu","Weekly earnings by app"],
+onlyOne:["Сравниваются только смены с одним приложением","Порівнюються лише зміни з одним застосунком","Porównywane są tylko zmiany z jedną aplikacją","Only single-app shifts are compared"],
+ask:["Остался вопрос?","Залишилось питання?","Masz pytanie?","Still have a question?"],
+write:["💬 Написать в поддержку","💬 Написати в підтримку","💬 Napisz do pomocy","💬 Message support"],
+toChat:["Напишите вопрос прямо в чат с ботом. Мы ответим там.","Напишіть питання прямо в чат із ботом. Ми відповімо там.","Napisz pytanie na czacie z botem. Odpowiemy tam.","Write your question in the bot chat. We will reply there."],
+edit:["Изменить","Змінити","Edytuj","Edit"],editing:["Изменить смену","Змінити зміну","Edytuj zmianę","Edit shift"],
+cancel:["Отмена","Скасувати","Anuluj","Cancel"],all:["Показать все","Показати всі","Pokaż wszystkie","Show all"],entries:["Мои смены","Мої зміни","Moje zmiany","My shifts"],
 h:["ч","год","godz","h"],m:["мин","хв","min","min"]
 };
 // статус: процент, названия, пояснение
@@ -88,14 +124,23 @@ const STATUS=[
 [18.6,["Umowa o pracę, после 26","Umowa o pracę, після 26","Umowa o pracę, po 26","Employment contract, over 26"],["Если зарплата там не ниже минимальной.","Якщо зарплата там не нижча за мінімальну.","Jeśli pensja tam to co najmniej minimalna.","If pay there is at least minimum wage."]],
 [21.75,["До 26 + chorobowa","До 26 + chorobowa","Do 26 + chorobowa","Under 26 + sickness"]],
 [30.25,["После 26 + chorobowa","Після 26 + chorobowa","Po 26 + chorobowa","Over 26 + sickness"]]];
-const APPS={uber:"Uber Eats",wolt:"Wolt",glovo:"Glovo",pyszne:"Pyszne",all:null};
+const FAQ=[
+[["Как считается ставка за час?","Як рахується ставка за годину?","Jak liczona jest stawka godzinowa?","How is the hourly rate calculated?"],
+ ["Из заработка вычитаются комиссия партнёра, налоги, платёж партнёру, аренда и расходы. Остаток делится на часы без перерывов.","Від заробітку віднімаються комісія партнера, податки, платіж партнеру, оренда та витрати. Залишок ділиться на години без перерв.","Od zarobku odejmowane są prowizja, podatki, opłata dla partnera, wynajem i wydatki. Resztę dzielimy przez godziny bez przerw.","Commission, taxes, partner fee, rent and costs are subtracted from earnings. The rest is divided by hours without breaks."]],
+[["Как делится аренда?","Як ділиться оренда?","Jak dzielony jest wynajem?","How is rent split?"],
+ ["Прошлые недели учитываются целиком. В текущей неделе доля зависит от того, сколько дней вы обычно работаете: приложение считает это само по вашей истории.","Минулі тижні враховуються повністю. У поточному тижні частка залежить від того, скільки днів ви зазвичай працюєте: застосунок рахує це сам.","Minione tygodnie liczone są w całości. W bieżącym udział zależy od tego, ile dni zwykle pracujesz: aplikacja liczy to sama.","Past weeks are charged in full. In the current week the share depends on how many days you usually work, worked out from your history."]],
+[["Можно вписать всю неделю сразу?","Можна вписати весь тиждень одразу?","Czy można wpisać cały tydzień?","Can I enter a whole week?"],
+ ["Да: «Смена» → «Вся неделя». Это текущая неделя, с понедельника по воскресенье.","Так: «Зміна» → «Увесь тиждень». Це поточний тиждень, з понеділка по неділю.","Tak: „Zmiana” → „Cały tydzień”. To bieżący tydzień, od poniedziałku do niedzieli.","Yes: Shift → Whole week. It is the current week, Monday to Sunday."]],
+[["Где хранятся мои данные?","Де зберігаються мої дані?","Gdzie są moje dane?","Where is my data stored?"],
+ ["В облачном хранилище Telegram для вашего аккаунта. Разработчик приложения их не получает.","У хмарному сховищі Telegram для вашого акаунта. Розробник застосунку їх не отримує.","W chmurze Telegrama na Twoim koncie. Autor aplikacji ich nie otrzymuje.","In Telegram cloud storage for your account. The app developer does not receive it."]]];
+const APPS={uber:"Uber Eats",wolt:"Wolt",glovo:"Glovo",pyszne:"Pyszne"};
 const DAYS=[["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],["Pn","Wt","Śr","Cz","Pt","So","Nd"],["Mo","Tu","We","Th","Fr","Sa","Su"]];
 
 const tg=window.Telegram&&window.Telegram.WebApp;
 const cloud=tg&&tg.initData&&tg.isVersionAtLeast("6.9")?tg.CloudStorage:null;
-let cfg={status:-1,com:0,fee:0,rent:0,per:"w",days:5,goal:0,lang:null};
+let cfg={status:-1,com:0,fee:0,rent:0,per:"w",goal:0,lang:null};
 let weeks={};            // "2026-12-21" -> [записи]
-let page="home",mode="one",broken=false;
+let page="home",mode="one",broken=false,edit=null,showAll=false;
 
 const $=id=>document.getElementById(id);
 const li=()=>Math.max(0,LANGS.indexOf(cfg.lang));
@@ -123,9 +168,11 @@ function num(s){s=s.replace(",",".").replace(/zł|%|\s/gi,"");return s===""?0:/^
 function calc(){
   const rentW=cfg.per==="m"?cfg.rent*12/52:cfg.rent, now=monday(new Date()), out=[];
   const rate=cfg.status>=0?STATUS[cfg.status][0]:0;
+  const past=Object.entries(weeks).filter(([w,l])=>w<now&&!l.some(r=>r.w)).map(([,l])=>new Set(l.map(r=>r.d)).size);
+  const usual=past.length?past.reduce((a,b)=>a+b,0)/past.length:5;   // обычное число рабочих дней
   for(const [wk,list] of Object.entries(weeks)){
     const hours=list.reduce((a,r)=>a+r.h,0), worked=new Set(list.map(r=>r.d)).size;
-    const part=wk<now||list.some(r=>r.w)?1:Math.min(1,worked/cfg.days);
+    const part=wk<now||list.some(r=>r.w)?1:Math.min(1,worked/usual);
     for(const r of list){
       const k=r.h/hours*part, com=r.g*cfg.com/100, tax=(r.g-com)*rate/100, fee=cfg.fee*k, rent=rentW*k;
       out.push({...r,wk,com,tax,fee,rent,net:r.g-com-tax-fee-rent-r.f-r.o});
@@ -157,7 +204,7 @@ const chips=(id,items,sel)=>`<div class="chips" id="${id}">${items.map(([v,n])=>
 const views={
 home(){
   const all=calc(), w=all.filter(r=>r.wk===monday(new Date())), h=sum(w,"h"), net=sum(w,"net");
-  let html=`<div class="card"><div class="muted">${t("week")}</div><div class="big">${h?zl(net/h):"—"}</div><div class="muted">${t("perHour")}</div></div>
+  let html=`<div class="card hero"><div class="muted">${t("week")}</div><div class="big"${h?` data-count="${net/h}"`:""}>${h?zl(net/h):"—"}</div><div class="muted">${t("perHour")}</div></div>
   <div class="grid">${card(t("net"),zl(net))}${card(t("time"),human(h*60))}</div>`;
   if(cfg.goal>0){const p=Math.max(0,Math.min(100,net/cfg.goal*100));
     html+=`<div class="card"><div class="row"><span>${t("goal")}: ${zl(cfg.goal)}</span><b>${Math.round(p)}%</b></div><div class="track"><i style="width:${p}%"></i></div><div class="muted" style="margin-top:8px">${net>=cfg.goal?"🎉 "+t("done"):t("left")+" "+zl(cfg.goal-net)}</div></div>`}
@@ -165,13 +212,13 @@ home(){
   return html+`<button class="btn" id="go">${t("addShift")}</button>`;
 },
 add(){
-  const apps=Object.entries(APPS).filter(([k])=>mode==="week"||k!=="all").map(([k,n])=>[k,n||t("many")]);
-  return `<h1>${t("add")}</h1>${chips("mode",[["one",t("one")],["week",t("whole")]],mode)}
-  <label>${t("app")}</label>${chips("app",apps,"")}
-  ${field("g",t("money"))}${field("dur",t("dur"),"","text")}
-  ${mode==="one"?field("brk",t("brk"),"","text"):""}
-  ${field("f",t("fuel"))}${field("o",t("other"))}
-  <div class="err" id="err" aria-live="polite"></div><button class="btn" id="save">${t("save")}</button>`;
+  return `<h1>${t(edit?"editing":"add")}</h1>${chips("mode",[["one",t("one")],["week",t("whole")]],mode)}
+  <label>${t("app")} · ${t("pick")}</label>${chips("app",Object.entries(APPS),"")}
+  <div id="moneys"></div>
+  ${field("dur",t("dur"),"","text")}
+  <div id="brkbox" class="${mode==="one"?"":"hide"}">${field("brk",t("brk"),"","text")}</div>
+  ${field("o",t("other"))}
+  <div class="err" id="err" aria-live="polite"></div><button class="btn" id="save">${t("save")}</button>${edit?`<button class="btn alt" id="cancel">${t("cancel")}</button>`:""}`;
 },
 stats(){
   const all=calc(), now=new Date(), wk=monday(now), w=all.filter(r=>r.wk===wk);
@@ -179,13 +226,15 @@ stats(){
   const perDay=DAYS[0].map((_,i)=>{const d=parse(wk);d.setDate(d.getDate()+i);return sum(w.filter(r=>!r.w&&r.d===iso(d)),"net")});
   const max=Math.max(1,...perDay.map(Math.abs));
   const m=all.filter(r=>r.d.slice(0,7)===iso(now).slice(0,7)), mh=sum(m,"h");
-  const apps=Object.keys(APPS).map(k=>[k,all.filter(r=>r.a===k)]).filter(([k,l])=>k!=="all"&&l.length);
+  const apps=Object.keys(APPS).map(k=>[k,all.filter(r=>r.a===k)]).filter(([,l])=>l.length);
+  const inc=Object.keys(APPS).map(k=>[k,w.reduce((x,r)=>x+(r.s?r.s[k]||0:r.a===k?r.g:0),0)]).filter(([,v])=>v);
   return `<h1>${t("stats")}</h1>
   <div class="card"><div class="muted">${t("chart")}</div><div class="bars">${perDay.map((v,i)=>`<div><span>${v?Math.round(v):""}</span><i class="${v<0?"neg":v?"":"empty"}" style="height:${Math.abs(v)/max*75}%"></i>${DAYS[li()][i]}</div>`).join("")}</div></div>
-  <div class="card"><div class="muted">${t("cuts")}</div>${row(t("gross"),zl(sum(w,"g")))}${[["com","com"],["tax","tax"],["fee","fee"],["rent","rent"],["fuel","f"],["other","o"]].map(([n,k])=>row(t(n).replace(", zł",""),"−"+zl(sum(w,k)))).join("")}${row(t("net"),zl(sum(w,"net")))}</div>
+  <div class="card"><div class="muted">${t("cuts")}</div>${row(t("gross"),zl(sum(w,"g")))}${[["com","com"],["tax","tax"],["fee","fee"],["rent","rent"],["fuel","f"],["other","o"]].filter(([,k])=>sum(w,k)>0).map(([n,k])=>row(t(n).replace(", zł",""),"−"+zl(sum(w,k)))).join("")}${row(t("net"),zl(sum(w,"net")))}</div>
+  ${inc.length?`<div class="card"><div class="muted">${t("byApp")}</div>${inc.map(([k,v])=>row(APPS[k],zl(v))).join("")}</div>`:""}
   ${mh?`<div class="card"><div class="muted">${t("month")}</div>${row(t("net"),zl(sum(m,"net")))}${row(t("time"),human(mh*60))}${row(t("perHour"),zl(sum(m,"net")/mh))}</div>`:""}
-  ${apps.length?`<div class="card"><div class="muted">${t("apps")}</div>${apps.map(([k,l])=>row(APPS[k],zl(sum(l,"net")/sum(l,"h")))).join("")}</div>`:""}
-  <div class="card"><div class="muted">${t("recent")}</div>${all.slice(-10).reverse().map(r=>`<div class="row"><span>${parse(r.d).toLocaleDateString(LANGS[li()],{day:"numeric",month:"short"})} · ${APPS[r.a]||t("many")}${r.w?" · "+t("whole"):""}<br><span class="muted">${zl(r.g)} · ${human(r.h*60)}</span></span><button class="del" data-id="${r.id}" data-wk="${r.wk}">${t("del")}</button></div>`).join("")}</div>`;
+  ${apps.length?`<div class="card"><div class="muted">${t("apps")}</div>${apps.map(([k,l])=>row(APPS[k],zl(sum(l,"net")/sum(l,"h")))).join("")}<div class="muted">${t("onlyOne")}</div></div>`:""}
+  <div class="card"><div class="muted">${t("entries")}</div>${all.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).slice(0,showAll?all.length:10).map(r=>`<div class="row"><span>${parse(r.d).toLocaleDateString(LANGS[li()],{day:"numeric",month:"short"})} · ${r.s?Object.keys(r.s).map(k=>APPS[k]).join(" + "):APPS[r.a]||t("many")}${r.w?" · "+t("whole"):""}<br><span class="muted">${zl(r.g)} · ${human(r.h*60)}</span></span><span style="white-space:nowrap"><button class="edit" data-edit="${r.id}" data-wk="${r.wk}">${t("edit")}</button><button class="del" data-id="${r.id}" data-wk="${r.wk}">${t("del")}</button></span></div>`).join("")}${all.length>10&&!showAll?`<button class="btn alt" id="all">${t("all")} (${all.length})</button>`:""}</div>`;
 },
 set(){
   const s=cfg.status>=0?STATUS[cfg.status]:null;
@@ -195,54 +244,105 @@ set(){
   <div class="muted" id="snote" style="margin:6px 2px">${s&&s[2]?s[2][li()]:""}</div>
   ${field("com",t("comPct"),cfg.com)}<div class="muted" style="margin:6px 2px">${t("comNote")}</div>
   ${field("fee",t("feeW"),cfg.fee)}${field("rent",t("rentSum"),cfg.rent)}${chips("per",[["w",t("perW")],["m",t("perM")]],cfg.per)}
-  ${field("days",t("days"),cfg.days,"numeric")}${field("goal",t("goal")+", zł",cfg.goal)}
+  ${field("goal",t("goal")+", zł",cfg.goal)}
   <div class="err" id="err" aria-live="polite"></div><button class="btn" id="save">${t("save")}</button>
   <div class="muted">${t("note")}</div>`;
+},
+help(){
+  return `<h1>${t("help")}</h1><div class="card">${FAQ.map(([q,a])=>`<details><summary>${q[li()]}</summary><p>${a[li()]}</p></details>`).join("")}</div>
+  <div class="card"><div class="muted" style="margin-bottom:10px">${t("ask")}</div><button class="btn" id="support" style="margin:0">${t("write")}</button></div>`;
 }};
 
+const ICON={home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+help:'<path d="M4 5h16v11H9l-5 4z"/>'};
+let shown=null;
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(){
+  for(const el of document.querySelectorAll("[data-count]")){
+    const to=+el.dataset.count, start=performance.now();
+    const step=now=>{const p=Math.min(1,(now-start)/700);el.textContent=zl(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};
+    if(!calm())requestAnimationFrame(step);
+  }
+}
 function render(){
   document.documentElement.lang=LANGS[li()];
-  $("view").innerHTML=broken?`<div class="card">${t("offline")}</div>`:views[page]();
-  $("nav").innerHTML=[["home","⌂"],["add","＋"],["stats","▥"],["set","⚙"]].map(([p,i])=>`<button data-p="${p}" class="${p===page?"on":""}"><b>${i}</b>${t(p)}</button>`).join("");
+  const fresh=shown!==page;shown=page;
+  const view=$("view");
+  view.className="";view.innerHTML=broken?`<div class="card">${t("offline")}</div>`:views[page]();
+  if(fresh){void view.offsetWidth;view.className="enter";scrollTo(0,0);countUp()}
+  $("nav").innerHTML=Object.keys(ICON).map(p=>`<button data-p="${p}" class="${p===page?"on":""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[p]}</svg>${t(p)}</button>`).join("");
+}
+/* поля дохода под каждое выбранное приложение, введённое не теряется */
+function moneyFields(){
+  const box=$("moneys"), sel=[...document.querySelectorAll("#app .on")].map(c=>c.dataset.v);
+  for(const el of [...box.children])if(!sel.includes(el.dataset.app))el.remove();
+  for(const k of sel)if(!box.querySelector(`[data-app="${k}"]`)){
+    const d=document.createElement("div");d.className="money";d.dataset.app=k;
+    d.innerHTML=field("g_"+k,`${t("from")} ${APPS[k]}, zł`);box.append(d);
+  }
+}
+const clock=min=>{min=Math.round(min);return Math.floor(min/60)+":"+String(min%60).padStart(2,"0")};
+function fillForm(){
+  const r=weeks[edit.wk].find(x=>x.id===edit.id), parts=r.s||(APPS[r.a]?{[r.a]:r.g}:{});
+  for(const c of $("app").children)c.classList.toggle("on",c.dataset.v in parts);
+  moneyFields();
+  for(const [k,v] of Object.entries(parts))$("g_"+k).value=v;
+  $("dur").value=clock(r.h*60+(r.b||0));
+  if(r.b)$("brk").value=clock(r.b);
+  if(r.o)$("o").value=r.o;
+}
+function celebrate(){
+  if(tg&&tg.isVersionAtLeast("6.1"))tg.HapticFeedback.notificationOccurred("success");
+  const d=document.createElement("div");d.className="done";d.innerHTML="<i>✓</i>";document.body.append(d);setTimeout(()=>d.remove(),1100);
 }
 const picked=id=>{const b=document.querySelector("#"+id+" .on");return b?b.dataset.v:null};
 function fail(id){$("err").textContent=t("bad")+(id?": "+document.querySelector(`label[for="${id}"]`).textContent:": "+t("app"))}
 
 let busy=false;
 async function addShift(){
-  const a=picked("app"), g=num($("g").value), f=num($("f").value), o=num($("o").value);
+  const sel=[...document.querySelectorAll("#app .on")].map(c=>c.dataset.v), o=num($("o").value), parts={};
   let min=duration($("dur").value,false), brk=0;
-  if(!a)return fail();
-  if(!g)return fail("g");
+  if(!sel.length)return fail();
+  for(const k of sel){const v=num($("g_"+k).value);if(!v)return fail("g_"+k);parts[k]=v}
+  const g=Object.values(parts).reduce((a,b)=>a+b,0);
   if(min===null||min<=0||min>(mode==="one"?24:168)*60)return fail("dur");
   if(mode==="one"&&$("brk").value.trim()){brk=duration($("brk").value,true);if(brk===null||brk>=min)return fail("brk")}
-  if(f===null)return fail("f");
   if(o===null)return fail("o");
-  const now=new Date(), wk=monday(now);
+  const now=new Date(), wk=edit?edit.wk:monday(now);
   let list=(weeks[wk]||[]).slice();
-  if(mode==="week"&&list.length&&await confirmBox(t("replace")))list=[];
-  list.push({id:Date.now(),d:iso(now),a,g,h:(min-brk)/60,f,o,w:mode==="week"?1:0});
+  const old=edit&&list.find(r=>r.id===edit.id);
+  if(!old&&mode==="week"&&list.length&&await confirmBox(t("replace")))list=[];
+  const rec={id:old?old.id:Date.now(),d:old?old.d:iso(now),a:sel.length>1?"mix":sel[0],...(sel.length>1?{s:parts}:{}),g,h:(min-brk)/60,b:brk,f:old?old.f:0,o,w:mode==="week"?1:0};
+  old?list[list.indexOf(old)]=rec:list.push(rec);
   await saveWeek(wk,list);
-  weeks[wk]=list;page="home";render();
+  weeks[wk]=list;page=edit?"stats":"home";edit=null;render();celebrate();
 }
 async function saveSettings(){
   const next={...cfg,status:+$("status").value,per:picked("per")};
-  for(const k of ["com","fee","rent","days","goal"]){const v=num($(k).value);if(v===null||(k==="com"&&v>100)||(k==="days"&&!(Number.isInteger(v)&&v>=1&&v<=7)))return fail(k);next[k]=v}
-  cfg=next;await saveCfg();page="home";render();toast(t("saved"));
+  for(const k of ["com","fee","rent","goal"]){const v=num($(k).value);if(v===null||(k==="com"&&v>100))return fail(k);next[k]=v}
+  cfg=next;await saveCfg();page="home";render();celebrate();
 }
 
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||busy)return;
   busy=true;
   try{
-    if(b.dataset.p){page=b.dataset.p;render()}
+    if(b.dataset.p){if(edit){edit=null;mode="one";shown=null}page=b.dataset.p;render()}
+    else if(b.dataset.edit){edit={wk:b.dataset.wk,id:+b.dataset.edit};mode=weeks[edit.wk].find(r=>r.id===edit.id).w?"week":"one";page="add";render();fillForm()}
+    else if(b.id==="cancel"){edit=null;mode="one";page="stats";render()}
+    else if(b.id==="all"){showAll=true;render()}
     else if(b.id==="go"){page=cfg.status<0?"set":"add";render()}
     else if(b.classList.contains("chip")){
       const box=b.parentElement.id;
-      if(box==="mode"){mode=b.dataset.v;render()}
+      if(box==="mode"){mode=b.dataset.v;for(const c of b.parentElement.children)c.classList.toggle("on",c===b);$("brkbox").classList.toggle("hide",mode!=="one")}
+      else if(box==="app"){b.classList.toggle("on");moneyFields()}
       else if(box==="lang"){cfg.lang=b.dataset.v;await saveCfg();render()}
       else{for(const c of b.parentElement.children)c.classList.toggle("on",c===b)}
     }
+    else if(b.id==="support"){
+      if(tg&&tg.initData&&tg.isVersionAtLeast("6.2"))tg.showAlert(t("toChat"),()=>tg.close());
+      else toast(t("toChat"))}
     else if(b.id==="save")await(page==="add"?addShift():saveSettings());
     else if(b.dataset.id){if(await confirmBox(t("sure"))){const wk=b.dataset.wk,list=weeks[wk].filter(r=>r.id!==+b.dataset.id);await saveWeek(wk,list);list.length?weeks[wk]=list:delete weeks[wk];render()}}
   }catch(err){toast(t("fail"))}
