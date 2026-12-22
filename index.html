@@ -93,12 +93,12 @@ empty:["Пока нет записей","Поки немає записів","Br
 status:["Ваш статус","Ваш статус","Twój status","Your status"],
 comPct:["Комиссия партнёра, %","Комісія партнера, %","Prowizja partnera, %","Partner commission, %"],
 comNote:["Зависит от конкретного партнёра. Посмотрите в договоре или расчёте выплат.","Залежить від конкретного партнера. Перевірте договір або розрахунок виплат.","Zależy od partnera. Sprawdź umowę lub rozliczenie.","Depends on your partner. Check your contract or payout statement."],
-feeW:["Платёж партнёру в неделю, zł","Платіж партнеру на тиждень, zł","Opłata dla partnera tygodniowo, zł","Weekly partner fee, zł"],
+feeW:["Комиссия партнёра в неделю, zł (например 4,92)","Комісія партнера на тиждень, zł (наприклад 4,92)","Stała prowizja partnera tygodniowo, zł (np. 4,92)","Fixed weekly partner fee, zł (e.g. 4.92)"],
 rentSum:["Аренда велосипеда или машины, zł","Оренда велосипеда чи авто, zł","Wynajem roweru lub auta, zł","Bike or car rent, zł"],
 perW:["в неделю","на тиждень","tygodniowo","per week"],perM:["в месяц","на місяць","miesięcznie","per month"],
 days:["Сколько дней в неделю работаете","Скільки днів на тиждень працюєте","Ile dni w tygodniu pracujesz","Days you work per week"],
 lang:["Язык","Мова","Język","Language"],
-note:["Расчёт примерный, это не налоговая консультация. Налог считается после комиссии партнёра.","Розрахунок приблизний, це не податкова консультація. Податок рахується після комісії партнера.","Obliczenia są orientacyjne, to nie jest porada podatkowa. Podatek liczony po prowizji partnera.","Estimate only, not tax advice. Tax is calculated after partner commission."],
+note:["Расчёт примерный, это не налоговая консультация. Налоги и процент партнёра считаются с дохода без чаевых.","Розрахунок приблизний, це не податкова консультація. Податки та відсоток партнера рахуються з доходу без чайових.","Obliczenia są orientacyjne, to nie porada podatkowa. Podatki i procent partnera liczone od zarobku bez napiwków.","Estimate only, not tax advice. Taxes and partner percentage apply to earnings without tips."],
 first:["Сначала выберите статус и проверьте настройки","Спочатку оберіть статус і перевірте налаштування","Najpierw wybierz status i sprawdź ustawienia","First choose your status and check settings"],
 offline:["Не удалось загрузить данные. Закройте и откройте снова.","Не вдалося завантажити дані. Закрийте й відкрийте знову.","Nie udało się wczytać danych. Zamknij i otwórz ponownie.","Could not load data. Close and reopen."],
 fail:["Не удалось сохранить","Не вдалося зберегти","Nie udało się zapisać","Could not save"],
@@ -112,6 +112,11 @@ write:["💬 Написать в поддержку","💬 Написати в �
 toChat:["Напишите вопрос прямо в чат с ботом. Мы ответим там.","Напишіть питання прямо в чат із ботом. Ми відповімо там.","Napisz pytanie na czacie z botem. Odpowiemy tam.","Write your question in the bot chat. We will reply there."],
 edit:["Изменить","Змінити","Edytuj","Edit"],editing:["Изменить смену","Змінити зміну","Edytuj zmianę","Edit shift"],
 cancel:["Отмена","Скасувати","Anuluj","Cancel"],all:["Показать все","Показати всі","Pokaż wszystkie","Show all"],entries:["Мои смены","Мої зміни","Moje zmiany","My shifts"],
+tips:["Чаевые (из этой суммы), zł","Чайові (з цієї суми), zł","Napiwki (z tej kwoty), zł","Tips (part of this amount), zł"],
+cash:["Наличные от клиентов, zł","Готівка від клієнтів, zł","Gotówka od klientów, zł","Cash from customers, zł"],
+card:["Выплата на карту","Виплата на картку","Wypłata na kartę","Payout to card"],
+tipsR:["Чаевые","Чайові","Napiwki","Tips"],cashR:["Уже получено наличными","Вже отримано готівкою","Już odebrane gotówką","Already received in cash"],
+payout:["Расчёт с партнёром за неделю","Розрахунок з партнером за тиждень","Rozliczenie z partnerem za tydzień","Partner settlement this week"],
 h:["ч","год","godz","h"],m:["мин","хв","min","min"]
 };
 // статус: процент, названия, пояснение
@@ -174,8 +179,8 @@ function calc(){
     const hours=list.reduce((a,r)=>a+r.h,0), worked=new Set(list.map(r=>r.d)).size;
     const part=wk<now||list.some(r=>r.w)?1:Math.min(1,worked/usual);
     for(const r of list){
-      const k=r.h/hours*part, com=r.g*cfg.com/100, tax=(r.g-com)*rate/100, fee=cfg.fee*k, rent=rentW*k;
-      out.push({...r,wk,com,tax,fee,rent,net:r.g-com-tax-fee-rent-r.f-r.o});
+      const k=r.h/hours, base=r.g-(r.t||0), com=base*cfg.com/100, tax=base*rate/100, fee=cfg.fee*k, rent=rentW*k*part;
+      out.push({...r,wk,t:r.t||0,c:r.c||0,com,tax,fee,rent,card:base-com-tax-fee-(r.c||0),net:r.g-com-tax-fee-rent-r.f-r.o});
     }
   }
   return out.sort((a,b)=>a.id-b.id);
@@ -215,6 +220,7 @@ add(){
   return `<h1>${t(edit?"editing":"add")}</h1>${chips("mode",[["one",t("one")],["week",t("whole")]],mode)}
   <label>${t("app")} · ${t("pick")}</label>${chips("app",Object.entries(APPS),"")}
   <div id="moneys"></div>
+  ${field("tips",t("tips"))}${field("cash",t("cash"))}
   ${field("dur",t("dur"),"","text")}
   <div id="brkbox" class="${mode==="one"?"":"hide"}">${field("brk",t("brk"),"","text")}</div>
   ${field("o",t("other"))}
@@ -231,6 +237,7 @@ stats(){
   return `<h1>${t("stats")}</h1>
   <div class="card"><div class="muted">${t("chart")}</div><div class="bars">${perDay.map((v,i)=>`<div><span>${v?Math.round(v):""}</span><i class="${v<0?"neg":v?"":"empty"}" style="height:${Math.abs(v)/max*75}%"></i>${DAYS[li()][i]}</div>`).join("")}</div></div>
   <div class="card"><div class="muted">${t("cuts")}</div>${row(t("gross"),zl(sum(w,"g")))}${[["com","com"],["tax","tax"],["fee","fee"],["rent","rent"],["fuel","f"],["other","o"]].filter(([,k])=>sum(w,k)>0).map(([n,k])=>row(t(n).replace(", zł",""),"−"+zl(sum(w,k)))).join("")}${row(t("net"),zl(sum(w,"net")))}</div>
+  ${w.length?`<div class="card"><div class="muted">${t("payout")}</div>${row(t("card"),zl(sum(w,"card")))}${sum(w,"t")?row(t("tipsR"),zl(sum(w,"t"))):""}${sum(w,"c")?row(t("cashR"),zl(sum(w,"c"))):""}</div>`:""}
   ${inc.length?`<div class="card"><div class="muted">${t("byApp")}</div>${inc.map(([k,v])=>row(APPS[k],zl(v))).join("")}</div>`:""}
   ${mh?`<div class="card"><div class="muted">${t("month")}</div>${row(t("net"),zl(sum(m,"net")))}${row(t("time"),human(mh*60))}${row(t("perHour"),zl(sum(m,"net")/mh))}</div>`:""}
   ${apps.length?`<div class="card"><div class="muted">${t("apps")}</div>${apps.map(([k,l])=>row(APPS[k],zl(sum(l,"net")/sum(l,"h")))).join("")}<div class="muted">${t("onlyOne")}</div></div>`:""}
@@ -291,6 +298,8 @@ function fillForm(){
   $("dur").value=clock(r.h*60+(r.b||0));
   if(r.b)$("brk").value=clock(r.b);
   if(r.o)$("o").value=r.o;
+  if(r.t)$("tips").value=r.t;
+  if(r.c)$("cash").value=r.c;
 }
 function celebrate(){
   if(tg&&tg.isVersionAtLeast("6.1"))tg.HapticFeedback.notificationOccurred("success");
@@ -301,7 +310,7 @@ function fail(id){$("err").textContent=t("bad")+(id?": "+document.querySelector(
 
 let busy=false;
 async function addShift(){
-  const sel=[...document.querySelectorAll("#app .on")].map(c=>c.dataset.v), o=num($("o").value), parts={};
+  const sel=[...document.querySelectorAll("#app .on")].map(c=>c.dataset.v), o=num($("o").value), tips=num($("tips").value), cash=num($("cash").value), parts={};
   let min=duration($("dur").value,false), brk=0;
   if(!sel.length)return fail();
   for(const k of sel){const v=num($("g_"+k).value);if(!v)return fail("g_"+k);parts[k]=v}
@@ -309,11 +318,13 @@ async function addShift(){
   if(min===null||min<=0||min>(mode==="one"?24:168)*60)return fail("dur");
   if(mode==="one"&&$("brk").value.trim()){brk=duration($("brk").value,true);if(brk===null||brk>=min)return fail("brk")}
   if(o===null)return fail("o");
+  if(tips===null||tips>g)return fail("tips");
+  if(cash===null)return fail("cash");
   const now=new Date(), wk=edit?edit.wk:monday(now);
   let list=(weeks[wk]||[]).slice();
   const old=edit&&list.find(r=>r.id===edit.id);
   if(!old&&mode==="week"&&list.length&&await confirmBox(t("replace")))list=[];
-  const rec={id:old?old.id:Date.now(),d:old?old.d:iso(now),a:sel.length>1?"mix":sel[0],...(sel.length>1?{s:parts}:{}),g,h:(min-brk)/60,b:brk,f:old?old.f:0,o,w:mode==="week"?1:0};
+  const rec={id:old?old.id:Date.now(),d:old?old.d:iso(now),a:sel.length>1?"mix":sel[0],...(sel.length>1?{s:parts}:{}),g,h:(min-brk)/60,b:brk,f:old?old.f:0,o,t:tips,c:cash,w:mode==="week"?1:0};
   old?list[list.indexOf(old)]=rec:list.push(rec);
   await saveWeek(wk,list);
   weeks[wk]=list;page=edit?"stats":"home";edit=null;render();celebrate();
