@@ -117,6 +117,10 @@ cash:["Наличные от клиентов, zł","Готівка від кл�
 card:["Выплата на карту","Виплата на картку","Wypłata na kartę","Payout to card"],
 tipsR:["Чаевые","Чайові","Napiwki","Tips"],cashR:["Уже получено наличными","Вже отримано готівкою","Już odebrane gotówką","Already received in cash"],
 payout:["Расчёт с партнёром за неделю","Розрахунок з партнером за тиждень","Rozliczenie z partnerem za tydzień","Partner settlement this week"],
+partner:["Ваш партнёр","Ваш партнер","Twój partner","Your partner"],
+otherP:["Другой","Інший","Inny","Other"],
+auto:["Только для Glovo комиссия учитывается автоматически:","Лише для Glovo комісія враховується автоматично:","Tylko dla Glovo prowizja liczona jest automatycznie:","For Glovo only, commission is applied automatically:"],
+weekly:["zł в неделю","zł на тиждень","zł tygodniowo","zł per week"],
 h:["ч","год","godz","h"],m:["мин","хв","min","min"]
 };
 // статус: процент, названия, пояснение
@@ -138,6 +142,8 @@ const FAQ=[
  ["Да: «Смена» → «Вся неделя». Это текущая неделя, с понедельника по воскресенье.","Так: «Зміна» → «Увесь тиждень». Це поточний тиждень, з понеділка по неділю.","Tak: „Zmiana” → „Cały tydzień”. To bieżący tydzień, od poniedziałku do niedzieli.","Yes: Shift → Whole week. It is the current week, Monday to Sunday."]],
 [["Где хранятся мои данные?","Де зберігаються мої дані?","Gdzie są moje dane?","Where is my data stored?"],
  ["В облачном хранилище Telegram для вашего аккаунта. Разработчик приложения их не получает.","У хмарному сховищі Telegram для вашого акаунта. Розробник застосунку їх не отримує.","W chmurze Telegrama na Twoim koncie. Autor aplikacji ich nie otrzymuje.","In Telegram cloud storage for your account. The app developer does not receive it."]]];
+// у кого com и fee заданы, тем курьер комиссию не вводит
+const PARTNERS={sami:{name:"Sami Group",com:0,fee:4.92,only:"glovo"},eternis:{name:"Eternis"},bez:{name:"Bez Problem"}};
 const APPS={uber:"Uber Eats",wolt:"Wolt",glovo:"Glovo",pyszne:"Pyszne"};
 const DAYS=[["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],["Pn","Wt","Śr","Cz","Pt","So","Nd"],["Mo","Tu","We","Th","Fr","Sa","Su"]];
 
@@ -173,13 +179,16 @@ function num(s){s=s.replace(",",".").replace(/zł|%|\s/gi,"");return s===""?0:/^
 function calc(){
   const rentW=cfg.per==="m"?cfg.rent*12/52:cfg.rent, now=monday(new Date()), out=[];
   const rate=cfg.status>=0?STATUS[cfg.status][0]:0;
+  const known=PARTNERS[cfg.partner]||{}, comPct=known.com??cfg.com, weekly=known.fee??cfg.fee;
   const past=Object.entries(weeks).filter(([w,l])=>w<now&&!l.some(r=>r.w)).map(([,l])=>new Set(l.map(r=>r.d)).size);
   const usual=past.length?past.reduce((a,b)=>a+b,0)/past.length:5;   // обычное число рабочих дней
   for(const [wk,list] of Object.entries(weeks)){
+    const has=r=>!known.only||(r.s?known.only in r.s:r.a===known.only);
+    const feeHours=list.filter(has).reduce((a,r)=>a+r.h,0);
     const hours=list.reduce((a,r)=>a+r.h,0), worked=new Set(list.map(r=>r.d)).size;
     const part=wk<now||list.some(r=>r.w)?1:Math.min(1,worked/usual);
     for(const r of list){
-      const k=r.h/hours, base=r.g-(r.t||0), com=base*cfg.com/100, tax=base*rate/100, fee=cfg.fee*k, rent=rentW*k*part;
+      const k=r.h/hours, base=r.g-(r.t||0), com=base*comPct/100, tax=base*rate/100, fee=has(r)?weekly*r.h/feeHours:0, rent=rentW*k*part;
       out.push({...r,wk,t:r.t||0,c:r.c||0,com,tax,fee,rent,card:base-com-tax-fee-(r.c||0),net:r.g-com-tax-fee-rent-r.f-r.o});
     }
   }
@@ -249,8 +258,12 @@ set(){
   <label>${t("lang")}</label>${chips("lang",LANGS.map((l,i)=>[l,NAMES[i]]),LANGS[li()])}
   <label for="status">${t("status")}</label><select id="status"><option value="-1">—</option>${STATUS.map((x,i)=>`<option value="${i}"${i===cfg.status?" selected":""}>${x[1][li()]}: ${x[0]}%</option>`).join("")}</select>
   <div class="muted" id="snote" style="margin:6px 2px">${s&&s[2]?s[2][li()]:""}</div>
+  <label for="partner">${t("partner")}</label><select id="partner">${[["",t("otherP")],...Object.entries(PARTNERS).map(([k,p])=>[k,p.name])].map(([k,n])=>`<option value="${k}"${k===(cfg.partner||"")?" selected":""}>${n}</option>`).join("")}</select>
+  <div class="muted ${PARTNERS[cfg.partner]?.fee===undefined?"hide":""}" id="pauto" style="margin:6px 2px">${t("auto")} ${String(PARTNERS.sami.fee).replace(".",",")} ${t("weekly")}</div>
+  <div id="manual" class="${PARTNERS[cfg.partner]?.fee===undefined?"":"hide"}">
   ${field("com",t("comPct"),cfg.com)}<div class="muted" style="margin:6px 2px">${t("comNote")}</div>
-  ${field("fee",t("feeW"),cfg.fee)}${field("rent",t("rentSum"),cfg.rent)}${chips("per",[["w",t("perW")],["m",t("perM")]],cfg.per)}
+  ${field("fee",t("feeW"),cfg.fee)}</div>
+  ${field("rent",t("rentSum"),cfg.rent)}${chips("per",[["w",t("perW")],["m",t("perM")]],cfg.per)}
   ${field("goal",t("goal")+", zł",cfg.goal)}
   <div class="err" id="err" aria-live="polite"></div><button class="btn" id="save">${t("save")}</button>
   <div class="muted">${t("note")}</div>`;
@@ -330,7 +343,7 @@ async function addShift(){
   weeks[wk]=list;page=edit?"stats":"home";edit=null;render();celebrate();
 }
 async function saveSettings(){
-  const next={...cfg,status:+$("status").value,per:picked("per")};
+  const next={...cfg,status:+$("status").value,partner:$("partner").value,per:picked("per")};
   for(const k of ["com","fee","rent","goal"]){const v=num($(k).value);if(v===null||(k==="com"&&v>100))return fail(k);next[k]=v}
   cfg=next;await saveCfg();page="home";render();celebrate();
 }
@@ -359,6 +372,7 @@ document.addEventListener("click",async e=>{
   }catch(err){toast(t("fail"))}
   busy=false;
 });
+document.addEventListener("change",e=>{if(e.target.id==="partner"){const auto=PARTNERS[e.target.value]?.fee!==undefined;$("manual").classList.toggle("hide",auto);$("pauto").classList.toggle("hide",!auto)}});
 document.addEventListener("change",e=>{if(e.target.id==="status"){const s=STATUS[+e.target.value];$("snote").textContent=s&&s[2]?s[2][li()]:""}});
 
 function theme(){
