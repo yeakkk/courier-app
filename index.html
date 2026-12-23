@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Courier</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#f2f3f5;--card:#fff;--text:#15171a;--muted:#6d737c;--line:#e3e5e9;--accent:#0f9d6b;--on:#fff;--bad:#d64545}
-:root[data-theme=dark]{--bg:#0f1216;--card:#1a1f26;--text:#f1f3f5;--muted:#959da8;--line:#2a313a;--accent:#2fd197;--on:#06251a;--bad:#ff7a7a}
+:root{--bg:#08080a;--card:#141417;--text:#fff;--muted:#8e8e96;--line:#26262b;--accent:#ff2d3f;--on:#fff;--bad:#ffb020;--num:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:16px 16px 96px}
@@ -36,7 +36,7 @@ input:focus,select:focus{outline:2px solid var(--accent);border-color:transparen
 .del,.edit{border:0;background:none;color:var(--bad);font-size:13px;padding:8px 6px}.edit{color:var(--accent)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--muted);font-size:12px;padding:6px 2px}
-nav button b{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--accent);font-weight:600}
+nav button b{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--gold);font-weight:600}
 
 .hero{background:linear-gradient(135deg,#0b7f58,#12b98a);color:#fff;position:relative;overflow:hidden}
 .hero .muted{color:#e6fff6}
@@ -63,10 +63,68 @@ nav button.on svg{transform:translateY(-2px) scale(1.15)}
 details{border-top:1px solid var(--line);padding:12px 0}details:first-child{border:0}
 summary{font-weight:600;cursor:pointer}details p{margin-top:8px;color:var(--muted);animation:up .3s both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.big,.num{font-family:var(--num);font-weight:700}.num{font-size:28px}.big{font-size:56px;letter-spacing:0}
+#gbar{position:sticky;top:0;z-index:3;background:#0a0f1c;border-bottom:1px solid var(--line)}
+#gbar:empty{display:none}#gbar>div{max-width:480px;margin:0 auto;padding:10px 16px 12px;font-size:14px}
+#gbar .track{margin-top:7px;height:8px}#gbar .track i{background:#ffb341;transition:width .6s}
+.timer{margin-bottom:10px;font:700 64px/1.1 var(--num);text-align:center;font-variant-numeric:tabular-nums}.timer.paused{color:var(--gold)}
+.two{display:flex;gap:10px}.two .btn{flex:1}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px}
+.tile span{flex:1;font-weight:600;line-height:1.2}.tile small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.tile em{font:700 32px var(--num);font-style:normal}
+.ico{width:42px;height:42px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 22px var(--num);font-style:normal;color:#10151b}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:14px;padding:8px 2px;margin-bottom:6px}
+#sheet{position:fixed;inset:0;z-index:5;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px}
+#sheet:empty{display:none}#sheet .card{width:100%;max-width:420px;animation:up .25s both}#sheet .btn.alt{background:var(--line)}
+#sheet input{font:700 34px var(--num);text-align:center;margin-bottom:6px}
+/* красно-чёрная тема и новая раскладка */
+body{background:radial-gradient(120% 45% at 50% 0,#2a070b 0,var(--bg) 70%) fixed,var(--bg)}
+main{padding-bottom:120px}
+h1{font:700 34px var(--num);text-transform:uppercase;letter-spacing:.5px;border-left:5px solid var(--accent);padding-left:12px;line-height:1.1}
+.card{border-radius:14px}
+.btn{border-radius:12px;background:linear-gradient(180deg,#ff3b4d,#d5101f);text-transform:uppercase;letter-spacing:.6px;font-size:15px}
+.btn.alt{background:var(--card);border:1px solid var(--line)}
+.chips{gap:6px}.chip{border-radius:10px}
+#sub{background:var(--card);border-radius:12px;padding:4px;gap:4px}#sub .chip{flex:1;border:0;background:none}#sub .chip.on{background:var(--accent)}
+input,select{border-radius:10px}input:focus,select:focus{box-shadow:0 0 0 3px #ff2d3f44}
+#gbar{background:#08080af2;border:0}#gbar>div{padding:10px 16px 0;font-size:13px;color:var(--muted)}#gbar b{color:var(--text)}
+#gbar p{display:flex;justify-content:space-between;gap:8px}#gbar .track{height:3px;margin-top:8px}#gbar .track i{background:var(--accent)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;border:1px solid var(--line);border-radius:22px;background:#111114f5;padding:6px;box-shadow:0 10px 30px #000c}
+nav button{font-size:11px}nav button.on{color:var(--accent)}
+nav button[data-p=add] svg{width:54px;height:54px;margin:-30px auto 2px;padding:13px;border-radius:50%;background:var(--accent);color:#fff;stroke-width:2.6;border:4px solid var(--bg);box-shadow:0 0 22px #ff2d3f88}
+nav button[data-p=add].on svg{transform:none}
+.ring{position:relative;width:260px;height:260px;margin:6px auto 14px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:14;stroke:var(--line)}
+.ring circle.fill{stroke:var(--accent);stroke-linecap:round;filter:drop-shadow(0 0 6px #ff2d3faa)}
+.enter .ring circle.fill{animation:ring 1s .15s cubic-bezier(.2,.8,.2,1) both}@keyframes ring{from{stroke-dasharray:0 100}}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}
+.ring .big{font-size:46px}
+.center{text-align:center;margin-bottom:14px}
+.panel{background:linear-gradient(145deg,#c80f1e,#5a0209);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 28px #ff2d3f30}
+.panel small{display:block;font-size:12px;color:#ffd0d4}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.panel .rate{font:700 50px/1 var(--num)}
+.timer{margin:0;font:700 30px/1.1 var(--num);text-align:right}.timer.paused{color:#ffd21f}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:12px;border-top:1px solid #ffffff33;padding-top:10px;gap:6px}
+.trio b{font:700 22px var(--num)}
+.apps{grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.tile{position:relative;flex-direction:column;justify-content:center;gap:6px;text-align:center;border-radius:14px;padding:12px 4px 10px;min-height:104px}
+.tile:active{border-color:var(--accent)}
+.tile span{flex:none;font-size:13px}
+.tile em{position:absolute;top:6px;right:8px;font-size:24px;color:var(--accent)}
+.ico{width:44px;height:44px;border-radius:50%}
+.tile.undo{color:var(--muted);border-style:dashed;background:none;font-size:13px}.tile.undo i{font:400 32px/44px sans-serif;font-style:normal}
+.tile:disabled{opacity:.35}
+.two .btn.alt{flex:.8}
+.grid .num{font-size:26px;white-space:nowrap}
+.money{animation:up .3s both}
 </style>
 </head>
 <body>
+<div id="gbar"></div>
 <main id="view"></main>
+<div id="sheet"></div>
 <nav id="nav"></nav>
 <script>
 "use strict";
@@ -76,7 +134,7 @@ const T={
 home:["Главная","Головна","Start","Home"],add:["Смена","Зміна","Zmiana","Shift"],stats:["Статистика","Статистика","Statystyki","Stats"],set:["Настройки","Налаштування","Ustawienia","Settings"],
 week:["Эта неделя","Цей тиждень","Ten tydzień","This week"],month:["Этот месяц","Цей місяць","Ten miesiąc","This month"],
 perHour:["чистыми за час","чистими за годину","netto za godzinę","net per hour"],net:["Чистыми","Чистими","Netto","Net"],time:["Время","Час","Czas","Time"],gross:["Заработано","Зароблено","Zarobek","Earned"],
-goal:["Цель на неделю","Ціль на тиждень","Cel tygodniowy","Weekly goal"],done:["выполнена","виконана","osiągnięty","reached"],left:["осталось","залишилось","zostało","left"],
+goal:["Цель на неделю (до вычетов)","Ціль на тиждень (до відрахувань)","Cel tygodniowy (brutto)","Weekly goal (before deductions)"],done:["выполнена","виконана","osiągnięty","reached"],left:["осталось","залишилось","zostało","left"],
 addShift:["➕ Смена","➕ Зміна","➕ Zmiana","➕ Shift"],one:["Одна смена","Одна зміна","Jedna zmiana","One shift"],whole:["Вся неделя","Увесь тиждень","Cały tydzień","Whole week"],
 app:["Приложение","Застосунок","Aplikacja","App"],many:["Несколько","Декілька","Kilka","Several"],
 money:["Заработок до вычетов, zł","Заробіток до відрахувань, zł","Zarobek przed potrąceniami, zł","Earnings before deductions, zł"],
@@ -121,6 +179,17 @@ partner:["Ваш партнёр","Ваш партнер","Twój partner","Your p
 otherP:["Другой","Інший","Inny","Other"],
 auto:["Только для Glovo комиссия учитывается автоматически:","Лише для Glovo комісія враховується автоматично:","Tylko dla Glovo prowizja liczona jest automatycznie:","For Glovo only, commission is applied automatically:"],
 weekly:["zł в неделю","zł на тиждень","zł tygodniowo","zł per week"],
+liveTab:["Живая смена","Жива зміна","Zmiana na żywo","Live shift"],manual:["Внести вручную","Внести вручну","Wpisz ręcznie","Enter manually"],
+start:["▶ Начать смену","▶ Почати зміну","▶ Rozpocznij zmianę","▶ Start shift"],startNote:["Отмечайте каждую доставку, а ставка в час посчитается сама.","Позначайте кожну доставку, а ставка за годину порахується сама.","Zaznaczaj każdą dostawę, a stawka godzinowa policzy się sama.","Tap each delivery and your hourly rate is worked out for you."],
+pause:["⏸ Перерыв","⏸ Перерва","⏸ Przerwa","⏸ Break"],resume:["▶ Продолжить","▶ Продовжити","▶ Wznów","▶ Resume"],finish:["■ Завершить смену","■ Завершити зміну","■ Zakończ zmianę","■ Finish shift"],
+plus:["+ доставка","+ доставка","+ dostawa","+ delivery"],undoS:["Отменить","Скасувати","Cofnij","Undo"],
+undo:["Ошиблись? Убрать последнюю","Помилилися? Прибрати останню","Pomyłka? Usuń ostatnią","Mistake? Remove the last one"],
+count:["Доставок","Доставок","Dostaw","Deliveries"],netH:["Чистыми за час","Чистими за годину","Netto za godzinę","Net per hour"],
+inRent:["Уже вычтена аренда","Вже віднято оренду","Odjęty już wynajem","Rent already deducted"],
+list:["Доставки смены","Доставки зміни","Dostawy w zmianie","Shift deliveries"],sumD:["Сумма за доставку, zł","Сума за доставку, zł","Kwota za dostawę, zł","Delivery amount, zł"],
+add1:["Добавить","Додати","Dodaj","Add"],worked:["Отработано без перерывов","Відпрацьовано без перерв","Przepracowane bez przerw","Worked, breaks excluded"],
+drop:["Удалить эту смену","Видалити цю зміну","Usuń tę zmianę","Discard this shift"],noDel:["Нет доставок, сохранять нечего","Немає доставок, зберігати нічого","Brak dostaw, nie ma czego zapisać","No deliveries, nothing to save"],
+weekOf:["Неделя","Тиждень","Tydzień","Week"],of:["из","з","z","of"],
 h:["ч","год","godz","h"],m:["мин","хв","min","min"]
 };
 // статус: процент, названия, пояснение
@@ -134,6 +203,8 @@ const STATUS=[
 [21.75,["До 26 + chorobowa","До 26 + chorobowa","Do 26 + chorobowa","Under 26 + sickness"]],
 [30.25,["После 26 + chorobowa","Після 26 + chorobowa","Po 26 + chorobowa","Over 26 + sickness"]]];
 const FAQ=[
+[["Как работает живая смена?","Як працює жива зміна?","Jak działa zmiana na żywo?","How does the live shift work?"],
+ ["Начните смену и после каждой доставки нажимайте на приложение и вводите сумму. Из самих приложений доставки не подтягиваются. В начале смены ставка сильно прыгает, потом выравнивается.","Почніть зміну й після кожної доставки натискайте на застосунок та вводьте суму. Із самих застосунків доставки не підтягуються. На початку зміни ставка сильно стрибає, потім вирівнюється.","Rozpocznij zmianę i po każdej dostawie dotknij aplikacji i wpisz kwotę. Dostawy nie pobierają się z aplikacji. Na początku stawka mocno skacze, potem się wyrównuje.","Start a shift and after each delivery tap the app and enter the amount. Deliveries are not imported from the apps. The rate jumps around at first, then settles."]],
 [["Как считается ставка за час?","Як рахується ставка за годину?","Jak liczona jest stawka godzinowa?","How is the hourly rate calculated?"],
  ["Из заработка вычитаются комиссия партнёра, налоги, платёж партнёру, аренда и расходы. Остаток делится на часы без перерывов.","Від заробітку віднімаються комісія партнера, податки, платіж партнеру, оренда та витрати. Залишок ділиться на години без перерв.","Od zarobku odejmowane są prowizja, podatki, opłata dla partnera, wynajem i wydatki. Resztę dzielimy przez godziny bez przerw.","Commission, taxes, partner fee, rent and costs are subtracted from earnings. The rest is divided by hours without breaks."]],
 [["Как делится аренда?","Як ділиться оренда?","Jak dzielony jest wynajem?","How is rent split?"],
@@ -144,14 +215,16 @@ const FAQ=[
  ["В облачном хранилище Telegram для вашего аккаунта. Разработчик приложения их не получает.","У хмарному сховищі Telegram для вашого акаунта. Розробник застосунку їх не отримує.","W chmurze Telegrama na Twoim koncie. Autor aplikacji ich nie otrzymuje.","In Telegram cloud storage for your account. The app developer does not receive it."]]];
 // у кого com и fee заданы, тем курьер комиссию не вводит
 const PARTNERS={sami:{name:"Sami Group",com:0,fee:4.92,only:"glovo"},eternis:{name:"Eternis"},bez:{name:"Bez Problem"}};
-const APPS={uber:"Uber Eats",wolt:"Wolt",glovo:"Glovo",pyszne:"Pyszne"};
+const APPS={wolt:"Wolt",uber:"Uber Eats",glovo:"Glovo",bolt:"Bolt Food",pyszne:"Pyszne"};
+const BRAND={wolt:["W","#00c2e8"],uber:["U","#06c167"],glovo:["G","#ffc244"],bolt:["B","#5be3a0"],pyszne:["P","#ff8000"]};
+const ico=k=>`<i class="ico" style="background:${BRAND[k][1]}">${BRAND[k][0]}</i>`;
 const DAYS=[["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],["Pn","Wt","Śr","Cz","Pt","So","Nd"],["Mo","Tu","We","Th","Fr","Sa","Su"]];
 
 const tg=window.Telegram&&window.Telegram.WebApp;
 const cloud=tg&&tg.initData&&tg.isVersionAtLeast("6.9")?tg.CloudStorage:null;
 let cfg={status:-1,com:0,fee:0,rent:0,per:"w",goal:0,lang:null};
 let weeks={};            // "2026-12-21" -> [записи]
-let page="home",mode="one",broken=false,edit=null,showAll=false;
+let page="home",mode="one",broken=false,edit=null,showAll=false,live=null,sub="live",finishing=false;
 
 const $=id=>document.getElementById(id);
 const li=()=>Math.max(0,LANGS.indexOf(cfg.lang));
@@ -176,13 +249,13 @@ function duration(text,isBreak){
 function num(s){s=s.replace(",",".").replace(/zł|%|\s/gi,"");return s===""?0:/^\d+(\.\d+)?$/.test(s)?+s:null}
 
 /* Платёж партнёру и аренда: по рабочим дням текущей недели, прошлая неделя целиком */
-function calc(){
+function calc(src=weeks){
   const rentW=cfg.per==="m"?cfg.rent*12/52:cfg.rent, now=monday(new Date()), out=[];
   const rate=cfg.status>=0?STATUS[cfg.status][0]:0;
   const known=PARTNERS[cfg.partner]||{}, comPct=known.com??cfg.com, weekly=known.fee??cfg.fee;
-  const past=Object.entries(weeks).filter(([w,l])=>w<now&&!l.some(r=>r.w)).map(([,l])=>new Set(l.map(r=>r.d)).size);
+  const past=Object.entries(src).filter(([w,l])=>w<now&&!l.some(r=>r.w)).map(([,l])=>new Set(l.map(r=>r.d)).size);
   const usual=past.length?past.reduce((a,b)=>a+b,0)/past.length:5;   // обычное число рабочих дней
-  for(const [wk,list] of Object.entries(weeks)){
+  for(const [wk,list] of Object.entries(src)){
     const has=r=>!known.only||(r.s?known.only in r.s:r.a===known.only);
     const feeHours=list.filter(has).reduce((a,r)=>a+r.h,0);
     const hours=list.reduce((a,r)=>a+r.h,0), worked=new Set(list.map(r=>r.d)).size;
@@ -215,18 +288,102 @@ const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const field=(id,label,value="",kind="decimal")=>`<label for="${id}">${label}</label><input id="${id}" inputmode="${kind}" autocomplete="off" value="${value}">`;
 const chips=(id,items,sel)=>`<div class="chips" id="${id}">${items.map(([v,n])=>`<button class="chip${String(v)===String(sel)?" on":""}" data-v="${v}">${n}</button>`).join("")}</div>`;
 
+/* Живая смена: {start, paused, pauseAt, list:[[приложение, сумма]]} */
+const elapsed=()=>Math.max(0,(live.pauseAt||Date.now())-live.start-live.paused);
+const saveLive=v=>store.set("live",v?JSON.stringify(v):null);
+const hms=ms=>{const x=Math.floor(ms/1000);return [Math.floor(x/3600),Math.floor(x/60)%60,x%60].map((n,i)=>i?String(n).padStart(2,"0"):n).join(":")};
+const parts=()=>live.list.reduce((p,[k,g])=>(p[k]=Math.round(((p[k]||0)+g)*100)/100,p),{});
+function liveStats(){
+  const gross=live.list.reduce((a,x)=>a+x[1],0), h=elapsed()/36e5;
+  if(!live.list.length)return {gross,net:0,rate:null,rent:0};
+  const d=new Date(live.start), wk=monday(d), p=parts(), keys=Object.keys(p);
+  const rec={id:Infinity,d:iso(d),a:keys.length>1?"mix":keys[0],...(keys.length>1?{s:p}:{}),g:gross,h:Math.max(h,1/3600),f:0,o:0};
+  const r=calc({...weeks,[wk]:[...(weeks[wk]||[]),rec]}).find(x=>x.id===Infinity);
+  return {gross,net:r.net,rate:h>=5/60?r.net/h:null,rent:r.rent};
+}
+function weekGross(){
+  const wk=monday(new Date());let g=sum(weeks[wk]||[],"g");
+  if(live&&monday(new Date(live.start))===wk)g+=live.list.reduce((x,y)=>x+y[1],0);
+  return g;
+}
+function weekRange(){
+  const a=parse(monday(new Date())), b=new Date(a);b.setDate(b.getDate()+6);
+  const dm=d=>d.getDate()+"."+String(d.getMonth()+1).padStart(2,"0");
+  return (a.getMonth()===b.getMonth()?a.getDate():dm(a))+"–"+dm(b);
+}
+function goalBar(){
+  const box=$("gbar");if(!(cfg.goal>0)||broken||page==="home"){box.innerHTML="";return}
+  const g=weekGross(), p=Math.min(100,g/cfg.goal*100);
+  box.innerHTML=`<div><p><span>${t("weekOf")} ${weekRange()}</span><span><b>${zl(g)}</b> / ${zl(cfg.goal)} · ${Math.floor(p)}%</span></p><div class="track"><i style="width:${p}%"></i></div></div>`;
+}
+function liveView(){
+  if(!live)return `<div class="card">${t("startNote")}</div><button class="btn" id="start">${t("start")}</button>`;
+  if(finishing){const g=live.list.reduce((a,x)=>a+x[1],0);
+    return `<div class="card">${row(t("count"),live.list.length)}${row(t("gross"),zl(g))}</div>
+    ${field("tips",t("tips"))}${field("cash",t("cash"))}${field("o",t("other"))}${field("dur",t("worked"),clock(Math.max(1,elapsed()/6e4)),"text")}
+    <div class="err" id="err" aria-live="polite"></div><button class="btn" id="end">${t("save")}</button><button class="btn alt" id="back">${t("cancel")}</button><button class="link" id="drop">${t("drop")}</button>`}
+  const s=liveStats(), n=k=>live.list.filter(x=>x[0]===k).length;
+  return `<div class="panel"><div class="top"><div><small>${t("netH")}</small><div class="rate" id="lrate">${s.rate===null?"—":zl(s.rate)}</div></div><div><small style="text-align:right">${t("time")}</small><div class="timer${live.pauseAt?" paused":""}" id="timer">${hms(elapsed())}</div></div></div>
+  <div class="trio"><div><small>${t("net")}</small><b id="lnet">${zl(s.net)}</b></div><div><small>${t("gross")}</small><b>${zl(s.gross)}</b></div><div><small>${t("count")}</small><b>${live.list.length}</b></div></div>
+  ${s.rent>0?`<small style="margin-top:8px">${t("inRent")}: <span id="lrent">${zl(s.rent)}</span></small>`:""}</div>
+  <div class="apps">${Object.entries(APPS).map(([k,v])=>`<button class="tile" data-tap="${k}">${ico(k)}<span>${v}</span><em>${n(k)||""}</em></button>`).join("")}<button class="tile undo" id="undo"${live.list.length?"":" disabled"}><i>↶</i>${t("undoS")}</button></div>
+  <div class="two"><button class="btn alt" id="pause">${t(live.pauseAt?"resume":"pause")}</button><button class="btn" id="finish">${t("finish")}</button></div>
+  ${live.list.length?`<div class="card"><div class="muted">${t("list")}</div>${live.list.map(([k,g],i)=>`<div class="row"><span>${APPS[k]} · <b>${zl(g)}</b></span><span style="white-space:nowrap"><button class="edit" data-fix="${i}">${t("edit")}</button><button class="del" data-rm="${i}">${t("del")}</button></span></div>`).reverse().join("")}</div>`:""}`;
+}
+let sheetFor=null;
+function openSheet(k,i){
+  sheetFor={k,i};
+  $("sheet").innerHTML=`<div class="card"><div class="row" style="justify-content:flex-start;align-items:center">${ico(k)}<b>${APPS[k]}</b></div>${field("amount",t("sumD"),i===undefined?"":live.list[i][1])}<div class="err" id="serr"></div><button class="btn" id="put">${t(i===undefined?"add1":"save")}</button><button class="btn alt" id="close" style="margin:0">${t("cancel")}</button></div>`;
+  $("amount").focus();
+}
+const closeSheet=()=>{sheetFor=null;$("sheet").innerHTML=""};
+async function setLive(next){await saveLive(next);live=next;render()}
+async function putDelivery(){
+  const v=num($("amount").value);
+  if(!v){$("serr").textContent=t("bad");return}
+  const list=live.list.slice();
+  sheetFor.i===undefined?list.push([sheetFor.k,v]):list[sheetFor.i]=[sheetFor.k,v];
+  await setLive({...live,list});closeSheet();
+  if(tg&&tg.isVersionAtLeast("6.1"))tg.HapticFeedback.impactOccurred("light");
+}
+async function endShift(){
+  if(!live.list.length)return void($("err").textContent=t("noDel"));
+  const p=parts(), keys=Object.keys(p), g=Math.round(live.list.reduce((a,x)=>a+x[1],0)*100)/100;
+  const tips=num($("tips").value), cash=num($("cash").value), o=num($("o").value), min=duration($("dur").value,false);
+  if(tips===null||tips>g)return fail("tips");
+  if(cash===null)return fail("cash");
+  if(o===null)return fail("o");
+  if(min===null||min<=0||min>24*60)return fail("dur");
+  const d=new Date(live.start), wk=monday(d), brk=Math.round((Date.now()-live.start-elapsed())/6e4);
+  const rec={id:Date.now(),d:iso(d),a:keys.length>1?"mix":keys[0],...(keys.length>1?{s:p}:{}),g,h:min/60,b:live.pauseAt||live.paused?brk:0,f:0,o,t:tips,c:cash,w:0,n:live.list.length};
+  const list=[...(weeks[wk]||[]),rec];
+  await saveWeek(wk,list);weeks[wk]=list;
+  await saveLive(null);live=null;finishing=false;page="home";render();celebrate();
+}
+/* таймер обновляет только цифры, чтобы не мешать нажатиям */
+setInterval(()=>{
+  if(!live||page!=="add"||sub!=="live"||!$("timer"))return;
+  $("timer").textContent=hms(elapsed());
+  const s=liveStats();
+  $("lnet").textContent=zl(s.net);$("lrate").textContent=s.rate===null?"—":zl(s.rate);
+  if($("lrent"))$("lrent").textContent=zl(s.rent);
+},1000);
+
 const views={
 home(){
-  const all=calc(), w=all.filter(r=>r.wk===monday(new Date())), h=sum(w,"h"), net=sum(w,"net");
-  let html=`<div class="card hero"><div class="muted">${t("week")}</div><div class="big"${h?` data-count="${net/h}"`:""}>${h?zl(net/h):"—"}</div><div class="muted">${t("perHour")}</div></div>
-  <div class="grid">${card(t("net"),zl(net))}${card(t("time"),human(h*60))}</div>`;
-  if(cfg.goal>0){const p=Math.max(0,Math.min(100,net/cfg.goal*100));
-    html+=`<div class="card"><div class="row"><span>${t("goal")}: ${zl(cfg.goal)}</span><b>${Math.round(p)}%</b></div><div class="track"><i style="width:${p}%"></i></div><div class="muted" style="margin-top:8px">${net>=cfg.goal?"🎉 "+t("done"):t("left")+" "+zl(cfg.goal-net)}</div></div>`}
+  const w=calc().filter(r=>r.wk===monday(new Date())), h=sum(w,"h"), net=sum(w,"net"), g=weekGross();
+  const p=cfg.goal>0?Math.min(100,g/cfg.goal*100):0;
+  let html=`<div class="center muted">${t("week")} · ${weekRange()}</div>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/>${p>0?`<circle class="fill" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:${p} 100"/>`:""}</svg>
+  <div><span class="big"${h?` data-count="${net/h}"`:""}>${h?zl(net/h):"—"}</span><span class="muted">${t("perHour")}</span></div></div>`;
+  if(cfg.goal>0)html+=`<div class="center"><b>${zl(g)}</b> / ${zl(cfg.goal)} · ${Math.floor(p)}%<div class="muted">${g>=cfg.goal?"🎉 "+t("done"):t("left")+" "+zl(cfg.goal-g)}</div></div>`;
   if(cfg.status<0)html+=`<div class="card">${t("first")}</div>`;
-  return html+`<button class="btn" id="go">${t("addShift")}</button>`;
+  return html+`<button class="btn" id="go">${t(live?"liveTab":"start")}</button><div class="grid">${card(t("net"),zl(net))}${card(t("time"),human(h*60))}</div>`;
 },
 add(){
-  return `<h1>${t(edit?"editing":"add")}</h1>${chips("mode",[["one",t("one")],["week",t("whole")]],mode)}
+  const tabs=edit?"":chips("sub",[["live",t("liveTab")],["manual",t("manual")]],sub);
+  if(!edit&&sub==="live")return `<h1>${t("add")}</h1>${tabs}${liveView()}`;
+  return `<h1>${t(edit?"editing":"add")}</h1>${tabs}${chips("mode",[["one",t("one")],["week",t("whole")]],mode)}
   <label>${t("app")} · ${t("pick")}</label>${chips("app",Object.entries(APPS),"")}
   <div id="moneys"></div>
   ${field("tips",t("tips"))}${field("cash",t("cash"))}
@@ -273,9 +430,8 @@ help(){
   <div class="card"><div class="muted" style="margin-bottom:10px">${t("ask")}</div><button class="btn" id="support" style="margin:0">${t("write")}</button></div>`;
 }};
 
-const ICON={home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
-help:'<path d="M4 5h16v11H9l-5 4z"/>'};
+const ICON={home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',add:'<path d="M12 5v14M5 12h14"/>',
+set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',help:'<path d="M4 5h16v11H9l-5 4z"/>'};
 let shown=null;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function countUp(){
@@ -287,6 +443,7 @@ function countUp(){
 }
 function render(){
   document.documentElement.lang=LANGS[li()];
+  goalBar();
   const fresh=shown!==page;shown=page;
   const view=$("view");
   view.className="";view.innerHTML=broken?`<div class="card">${t("offline")}</div>`:views[page]();
@@ -337,7 +494,7 @@ async function addShift(){
   let list=(weeks[wk]||[]).slice();
   const old=edit&&list.find(r=>r.id===edit.id);
   if(!old&&mode==="week"&&list.length&&await confirmBox(t("replace")))list=[];
-  const rec={id:old?old.id:Date.now(),d:old?old.d:iso(now),a:sel.length>1?"mix":sel[0],...(sel.length>1?{s:parts}:{}),g,h:(min-brk)/60,b:brk,f:old?old.f:0,o,t:tips,c:cash,w:mode==="week"?1:0};
+  const rec={id:old?old.id:Date.now(),d:old?old.d:iso(now),a:sel.length>1?"mix":sel[0],...(sel.length>1?{s:parts}:{}),g,h:(min-brk)/60,b:brk,f:old?old.f:0,o,t:tips,c:cash,w:mode==="week"?1:0,...(old&&old.n?{n:old.n}:{})};
   old?list[list.indexOf(old)]=rec:list.push(rec);
   await saveWeek(wk,list);
   weeks[wk]=list;page=edit?"stats":"home";edit=null;render();celebrate();
@@ -352,14 +509,27 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||busy)return;
   busy=true;
   try{
-    if(b.dataset.p){if(edit){edit=null;mode="one";shown=null}page=b.dataset.p;render()}
+    if(b.dataset.p){finishing=false;if(edit){edit=null;mode="one";shown=null}page=b.dataset.p;render()}
     else if(b.dataset.edit){edit={wk:b.dataset.wk,id:+b.dataset.edit};mode=weeks[edit.wk].find(r=>r.id===edit.id).w?"week":"one";page="add";render();fillForm()}
     else if(b.id==="cancel"){edit=null;mode="one";page="stats";render()}
     else if(b.id==="all"){showAll=true;render()}
-    else if(b.id==="go"){page=cfg.status<0?"set":"add";render()}
+    else if(b.dataset.tap)openSheet(b.dataset.tap);
+    else if(b.dataset.fix)openSheet(live.list[+b.dataset.fix][0],+b.dataset.fix);
+    else if(b.id==="close")closeSheet();
+    else if(b.id==="put")await putDelivery();
+    else if(b.dataset.rm){if(await confirmBox(t("sure")))await setLive({...live,list:live.list.filter((_,i)=>i!==+b.dataset.rm)})}
+    else if(b.id==="undo")await setLive({...live,list:live.list.slice(0,-1)});
+    else if(b.id==="start")await setLive({start:Date.now(),paused:0,pauseAt:null,list:[]});
+    else if(b.id==="pause")await setLive(live.pauseAt?{...live,paused:live.paused+Date.now()-live.pauseAt,pauseAt:null}:{...live,pauseAt:Date.now()});
+    else if(b.id==="finish"){finishing=true;render();scrollTo(0,0)}
+    else if(b.id==="back"){finishing=false;render()}
+    else if(b.id==="end")await endShift();
+    else if(b.id==="drop"){if(await confirmBox(t("sure"))){finishing=false;await setLive(null)}}
+    else if(b.id==="go"){sub="live";page=cfg.status<0?"set":"add";render()}
     else if(b.classList.contains("chip")){
       const box=b.parentElement.id;
-      if(box==="mode"){mode=b.dataset.v;for(const c of b.parentElement.children)c.classList.toggle("on",c===b);$("brkbox").classList.toggle("hide",mode!=="one")}
+      if(box==="sub"){sub=b.dataset.v;finishing=false;render()}
+      else if(box==="mode"){mode=b.dataset.v;for(const c of b.parentElement.children)c.classList.toggle("on",c===b);$("brkbox").classList.toggle("hide",mode!=="one")}
       else if(box==="app"){b.classList.toggle("on");moneyFields()}
       else if(box==="lang"){cfg.lang=b.dataset.v;await saveCfg();render()}
       else{for(const c of b.parentElement.children)c.classList.toggle("on",c===b)}
@@ -372,20 +542,22 @@ document.addEventListener("click",async e=>{
   }catch(err){toast(t("fail"))}
   busy=false;
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="amount")$("put").click()});
 document.addEventListener("change",e=>{if(e.target.id==="partner"){const auto=PARTNERS[e.target.value]?.fee!==undefined;$("manual").classList.toggle("hide",auto);$("pauto").classList.toggle("hide",!auto)}});
 document.addEventListener("change",e=>{if(e.target.id==="status"){const s=STATUS[+e.target.value];$("snote").textContent=s&&s[2]?s[2][li()]:""}});
 
 function theme(){
-  const dark=tg&&tg.initData?tg.colorScheme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme=dark?"dark":"light";
+  document.documentElement.dataset.theme="dark";
+  if(tg&&tg.initData&&tg.isVersionAtLeast("6.1")){tg.setHeaderColor("#08080a");tg.setBackgroundColor("#08080a")}
 }
 (async()=>{
   theme();
-  if(tg){tg.ready();tg.expand();tg.onEvent("themeChanged",theme)}
+  if(tg){tg.ready();tg.expand()}
   const code=((tg&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||"ru").slice(0,2);
   try{
     const data=await store.all();
     if(data.cfg)cfg={...cfg,...JSON.parse(data.cfg)};
+    if(data.live)live=JSON.parse(data.live);
     for(const [k,v] of Object.entries(data))if(k[0]==="w"&&v)weeks[k.slice(1)]=JSON.parse(v);
   }catch(e){broken=true}
   if(!cfg.lang)cfg.lang=LANGS.includes(code)?code:"en";
